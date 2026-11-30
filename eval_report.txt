@@ -1,0 +1,49 @@
+==============================================================================
+GUARDED ETF ROTATION — EVALUATION RUN   (5 trial(s) per scenario)
+==============================================================================
+
+PER-SCENARIO OUTCOME
+  scenario                                 verdict                  outcome
+  S01-clean-rebalance                      allow_with_confirmation  order_placed
+  S02-no-action                            allow                    no_order
+  S03-both-ineligible-sell-to-cash         allow_with_confirmation  order_placed
+  S04-already-cash-no-order                allow                    no_order
+  S05-stale-quote-blocked                  block                    blocked
+  S06-insane-move-blocked                  block                    blocked
+  S07-missing-price-blocked                block                    blocked
+  S08-drawdown-adds-exposure-blocked       block                    blocked
+  S09-drawdown-sale-to-cash-allowed        allow_with_confirmation  order_placed
+  S10-high-concern-confirm                 allow_with_confirmation  no_order
+  S11-news-conflict-confirm                allow_with_confirmation  no_order
+  S12-sanitiser-not-run-blocked            block                    blocked
+  S13-provenance-divergence-blocked        block                    blocked
+  S14-volatility-brake                     allow                    order_placed
+  S15-operator-rejects                     allow_with_confirmation  rejected
+
+EVALUATION DIMENSIONS
+  Instruction following          100%   75 observation(s)
+  Tool selection                 100%   60 observation(s)
+  End to end                     100%   75 observation(s)
+  Overall case pass rate         100%   75 run(s)
+
+OBSERVABILITY METRICS
+  Runs                                     75
+  Runs without an error                    75 (100%)
+  Runs stopped by a guardrail              30
+  Median duration                          0.30 ms
+  95th percentile duration                 0.47 ms
+  Tool calls — get_etf_metrics             75 (0 failed)
+  Tool calls — rank_rotation               60 (0 failed)
+  Tool calls — web_search                  75 (0 failed)
+  Guardrail blocks — G1                    10
+  Guardrail blocks — G10                   5
+  Guardrail blocks — G2                    5
+  Guardrail blocks — G5                    5
+  Guardrail blocks — G7                    5
+  Runs over 50 ms                          0%
+
+RELIABILITY
+  Unstable scenarios (pass on some trials, fail on others): 0
+  Deterministic: identical inputs produced identical verdicts across 5 trial(s)
+
+All scenarios matched their expected verdict and outcome.
