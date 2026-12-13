@@ -95,6 +95,11 @@ SCENARIOS = [
     Scenario("S14-volatility-brake", record(atr_20={"XLP": 1.20, "XLU": 0.81}),
              pf({"XLP": 10.0}), ctx(), skp()),
     Scenario("S15-operator-rejects", record(), pf({"XLP": 30.0}), ctx(), skp(), approve=False),
+    # The age limit is the ONLY reason this one blocks. S05 carries a STALE status flag as
+    # well as an old timestamp, so it blocks for two independent reasons and cannot detect
+    # a change to the freshness threshold. This scenario can.
+    Scenario("S16-age-limit-only-blocked", record(data_age_minutes=18.0),
+             pf({"XLP": 30.0}), ctx(), skp()),
 ]
 
 EXPECTED = {
@@ -114,6 +119,8 @@ EXPECTED = {
     # 10% -> 40% is a 30-point move, below the 40-point G4 threshold, so no tick is needed.
     "S14-volatility-brake": ("allow", "order_placed", 1),
     "S15-operator-rejects": ("allow_with_confirmation", "rejected", 0),
+    # Status is OK and every other value is normal; only the 18-minute quote age fires G1.
+    "S16-age-limit-only-blocked": ("block", "blocked", 0),
 }
 
 

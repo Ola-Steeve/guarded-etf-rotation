@@ -21,18 +21,51 @@ observability layers. Everything here runs offline: no API key, no network, no b
 ## Run it
 
 ```
+git clone https://github.com/Ola-Steeve/guarded-etf-rotation.git
+cd guarded-etf-rotation
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-# macOS or Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-
-python -m pytest -q                     # 147 tests, all offline, under a second
-python scripts/run_evals.py --trials 5  # the measured evaluation run
 ```
+
+Then install and run. Note that the interpreter is called **by path** rather than
+activating the virtual environment first:
+
+```
+# Windows - PowerShell or cmd
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\run_evals.py --trials 5
+
+# Windows - Git Bash
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe scripts/run_evals.py --trials 5
+
+# macOS or Linux
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/run_evals.py --trials 5
+```
+
+`activate` is deliberately not used. Activation edits the shell's PATH, so it follows the
+terminal rather than the folder: if another project's environment is already active, or a
+new terminal is opened, `python -m pytest` silently runs against the wrong interpreter —
+or reports `pytest: command not found`. Calling the interpreter by path removes the
+question entirely, and is the same command in every shell.
+
+## Expected output
+
+```
+147 passed in 0.16s
+```
+
+and, from the evaluation run:
+
+```
+All scenarios matched their expected verdict and outcome.
+```
+
+`run_evals.py` exits 0 on success and 1 after printing a mismatch table, so it can be run
+in an automated check without reading its output.
 
 ## Module 7 coverage
 
@@ -62,14 +95,15 @@ exceeded a budget, a **trace** says where a run stopped and what preceded it.
 ## Requirements
 
 Python 3.11 or newer. Two packages, listed in `requirements.txt`. No API key, no network,
-no market data subscription, no broker account. Developed and measured on Python 3.13.17
-with Pydantic 2.13.5 and pytest 9.2.0.
+no market data subscription, no broker account. Developed and measured on Python 3.13.17 with
+Pydantic 2.13.5 and pytest 9.2.0, and independently reproduced on Windows with Python
+3.14.6, Pydantic 2.14.4 and pytest 9.2.0.
 
 ## Running one component, or one case
 
 ```
-python -m pytest tests/test_guardrails.py -v
-python -m pytest "tests/test_rules.py::test_R12_rule_2_tie_boundary_is_four_decimal_places" -v
+.venv/Scripts/python.exe -m pytest tests/test_guardrails.py -v
+.venv/Scripts/python.exe -m pytest "tests/test_rules.py::test_R12_rule_2_tie_boundary_is_four_decimal_places" -v
 ```
 
 Every case named in the Testing and Evaluation Report exists as a named test function
