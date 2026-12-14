@@ -52,6 +52,26 @@ new terminal is opened, `python -m pytest` silently runs against the wrong inter
 or reports `pytest: command not found`. Calling the interpreter by path removes the
 question entirely, and is the same command in every shell.
 
+## The operator console
+
+```
+.venv/Scripts/python.exe -m streamlit run app.py     # Windows
+.venv/bin/python -m streamlit run app.py             # macOS or Linux
+```
+
+Opens at http://localhost:8501. Pick a recorded trading day in the sidebar and the console
+runs that morning's cycle: the proposal, the market snapshot, every constraint with the
+value it measured and the limit it was measured against, and the operator's decision.
+
+Where the verdict is `allow_with_confirmation`, each fired constraint has to be
+acknowledged separately before Approve becomes available — there is no single control
+that clears them all. Where it is `block`, no approval control is offered at all.
+Approving runs the constraints a second time before the order is recorded.
+
+The console decides nothing itself. It calls `build_snapshot()`, `rank_rotation()`,
+`evaluate()` and `recheck_before_order()` — the same functions the test suite covers —
+and renders what they return. No order is sent to any broker.
+
 ## Expected output
 
 ```

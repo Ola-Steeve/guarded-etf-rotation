@@ -1,2 +1,6 @@
 pydantic>=2
 pytest
+
+# Operator console only (streamlit run app.py).
+# The test and evaluation suites do not import it and run without it.
+streamlit>=1.40
