@@ -80,6 +80,9 @@ table.cons td {padding: .42rem .5rem; border-bottom: 1px solid #f0f0f0;}
 table.cons td.id, table.cons td.num {font-family: ui-monospace, Consolas, monospace;}
 table.cons tr.fired td {background: #f5f5f5; font-weight: 600;}
 table.cons tr.blocked td {background: #141414; color: #fff;}
+.sechead {font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #6e6e6e; font-weight: 700; border-top: 1.5px solid #141414; padding-top: .7rem;
+  margin: .4rem 0 .6rem;}
 .pill {display: inline-block; border: 1px solid currentColor; padding: 0 .4rem;
   font-size: .64rem; letter-spacing: .08em; text-transform: uppercase;}
 .stButton > button {border-radius: 0; border: 1.5px solid #141414; font-weight: 600;
@@ -252,14 +255,14 @@ if verdict.decision == "block":
                 unsafe_allow_html=True)
 
 elif decided is None:
-    st.markdown('<div class="panel"><h4>Decision — F7</h4>', unsafe_allow_html=True)
+    st.markdown('<div class="sechead">Decision — F7</div>', unsafe_allow_html=True)
     acked = []
     if to_ack:
         st.caption("Each constraint is acknowledged separately. There is no single control "
                    "that clears them all.")
         for r in to_ack:
-            if st.checkbox(f"**{r.id} — {r.name}.** {r.message or ''} "
-                           f"Measured {r.measured} against {r.limit}.", key=f"ack_{r.id}"):
+            if st.checkbox(f"**{r.id} — {r.name}.** {r.measured}; {r.limit}.",
+                           key=f"ack_{r.id}"):
                 acked.append(r.id)
     ready = len(acked) == len(to_ack)
     b1, b2, _ = st.columns([1, 1, 4])
@@ -272,7 +275,6 @@ elif decided is None:
         st.rerun()
     if to_ack and not ready:
         st.caption(f"{len(to_ack) - len(acked)} acknowledgement(s) outstanding.")
-    st.markdown("</div>", unsafe_allow_html=True)
 
 else:
     if decided == "REJECTED":
